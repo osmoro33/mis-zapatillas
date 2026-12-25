@@ -16,15 +16,16 @@ jobs:
           INTERVALS_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
         run: |
           curl -sS --fail -u "API_KEY:${INTERVALS_KEY}" "https://intervals.icu/api/v1/athlete/${INTERVALS_ID}/gear" -o gear.json
-      - name: Descargar actividades de Intervals.icu
+      - name: Resumir entrenos por zapatilla (sin guardar el volcado completo)
         env:
           INTERVALS_KEY: ${{ secrets.INTERVALS_API_KEY }}
           INTERVALS_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
         run: |
-          curl -sS --fail -u "API_KEY:${INTERVALS_KEY}" "https://intervals.icu/api/v1/athlete/${INTERVALS_ID}/activities?oldest=2024-01-01&newest=$(date +%F)" -o activities.json
+          curl -sS --fail -u "API_KEY:${INTERVALS_KEY}" "https://intervals.icu/api/v1/athlete/${INTERVALS_ID}/activities?oldest=2024-01-01&newest=$(date +%F)" -o "${RUNNER_TEMP}/act.json"
+          python3 scripts/resumen_entrenos.py "${RUNNER_TEMP}/act.json" gear.json shoe_runs.json
       - name: Guardar cambios
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add gear.json activities.json
+          git add gear.json shoe_runs.json
           git diff --staged --quiet || (git commit -m "Actualizar zapatillas" && git push)
