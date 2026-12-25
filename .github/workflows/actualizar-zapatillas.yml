@@ -16,9 +16,15 @@ jobs:
           INTERVALS_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
         run: |
           curl -sS --fail -u "API_KEY:${INTERVALS_KEY}" "https://intervals.icu/api/v1/athlete/${INTERVALS_ID}/gear" -o gear.json
+      - name: Descargar actividades de Intervals.icu
+        env:
+          INTERVALS_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          INTERVALS_ID: ${{ secrets.INTERVALS_ATHLETE_ID }}
+        run: |
+          curl -sS --fail -u "API_KEY:${INTERVALS_KEY}" "https://intervals.icu/api/v1/athlete/${INTERVALS_ID}/activities?oldest=2024-01-01&newest=$(date +%F)" -o activities.json
       - name: Guardar cambios
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add gear.json
+          git add gear.json activities.json
           git diff --staged --quiet || (git commit -m "Actualizar zapatillas" && git push)
